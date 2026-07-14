@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Model Context Protocol — Interactive Briefing | MBA 521 Team 1</title>
+<meta name="description" content="An interactive briefing on the Model Context Protocol (MCP), Gartner's emerging technology.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================= TOKENS ============================= */
+:root{
+  /* Base surfaces — near-black ink from the finalized deck */
+  --cream:      #18191B;   /* page base ("ink") */
+  --cream-deep: #221319;   /* card surface, wine-tinted dark */
+  --taupe:      #4E3646;   /* neutral border / divider (muted mauve) */
+  --taupe-40:   rgba(78,54,70,0.45);
+
+  /* Inverted light band — pale lavender used as a card fill in the deck's own diagram */
+  --espresso:   #EFE9FB;   /* light lavender, used for the two "spotlight" bands */
+  --espresso-2: #14151A;   /* tech-dark: always-dark console/card fill, independent of section flip */
+
+  /* Text + accents */
+  --brown:      #C9BBCE;   /* secondary text on dark */
+  --slate:      #8C7A97;   /* muted tertiary text on dark */
+  --teal:       #E6AC9E;   /* peach accent */
+  --teal-soft:  #F1C469;   /* gold accent */
+  --amber:      #CE3E6F;   /* primary rose accent — CTAs, highlights */
+  --amber-deep: #A82E58;   /* deeper rose, hover */
+  --green:      #58B98B;   /* benefit semantic */
+  --red:        #E4574A;   /* risk semantic */
+  --ink:        #F3EEFB;   /* primary heading/body text on dark */
+  --muted-on-light: #5B4A63; /* muted text for use directly on the light lavender band */
+
+  --display: "Fraunces", Georgia, serif;
+  --body: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: "IBM Plex Mono", "Courier New", monospace;
+
+  --maxw: 1180px;
+  --radius: 14px;
+  --shadow-soft: 0 1px 2px rgba(0,0,0,0.25), 0 8px 24px -8px rgba(0,0,0,0.4);
+  --shadow-lift: 0 4px 14px rgba(0,0,0,0.35), 0 24px 48px -12px rgba(206,62,111,0.25);
+}
+
+*, *::before, *::after{ box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior:auto; }
+  *, *::before,*::after{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; scroll-behavior:auto !important; }
+}
+body{
+  margin:0; background:var(--cream); color:var(--ink); font-family:var(--body);
+  font-size:16px; line-height:1.55; -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{ font-family:var(--display); color:var(--espresso); margin:0; font-weight:600; letter-spacing:-0.01em; }
+p{ margin:0; }
+a{ color:inherit; }
+img,svg{ display:block; max-width:100%; }
+button{ font-family:inherit; cursor:pointer; }
+:focus-visible{ outline:3px solid var(--amber); outline-offset:3px; border-radius:4px; }
+.wrap{ max-width:var(--maxw); margin:0 auto; padding:0 28px; }
+.eyebrow{
+  font-family:var(--mono); text-transform:uppercase; letter-spacing:0.14em; font-size:12.5px;
+  color:var(--teal); font-weight:600; display:flex; align-items:center; gap:10px;
+}
+.eyebrow::before{ content:""; width:18px; height:2px; background:var(--amber); display:inline-block; }
+section{ position:relative; }
+.section-pad{ padding:96px 0; }
+.section-head{ max-width:640px; margin-bottom:48px; }
+.section-head h2{ font-size:clamp(28px,4vw,40px); margin-top:10px; }
+.section-head .sub{ margin-top:14px; color:var(--brown); font-size:17px; line-height:1.6; }
+.badge{
+  display:inline-flex; align-items:center; gap:8px; font-family:var(--mono); font-size:11.5px;
+  text-transform:uppercase; letter-spacing:0.08em; background:var(--cream-deep); color:var(--brown);
+  border:1px solid var(--taupe-40); border-radius:999px; padding:5px 12px;
+}
+.icon{ width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.6; }
+
+/* ============================= NAV ============================= */
+.site-nav{
+  position:sticky; top:0; z-index:50; background:rgba(24,25,27,0.86); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--taupe-40);
+}
+.nav-inner{ display:flex; align-items:center; justify-content:space-between; height:66px; }
+section[id], header[id]{ scroll-margin-top: 74px; }
+.nav-brand{ display:flex; align-items:center; gap:10px; font-family:var(--mono); font-weight:600; font-size:14px; color:var(--espresso); text-decoration:none; }
+.nav-mark{ width:30px; height:30px; border-radius:8px; background:var(--espresso); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.nav-mark svg{ width:16px; height:16px; stroke:var(--cream); }
+.nav-links{ display:flex; gap:4px; list-style:none; margin:0; padding:0; }
+.nav-links a{
+  text-decoration:none; font-size:13.5px; font-weight:600; color:var(--brown); padding:8px 13px;
+  border-radius:999px; transition:background .18s ease, color .18s ease;
+}
+.nav-links a:hover{ background:var(--cream-deep); color:var(--espresso); }
+.nav-links a.active{ background:var(--espresso); color:var(--cream); }
+.nav-toggle{ display:none; background:none; border:1px solid var(--taupe-40); border-radius:8px; padding:8px; }
+.nav-toggle svg{ width:20px; height:20px; stroke:var(--espresso); }
+
+@media (max-width:980px){
+  .nav-links{
+    position:absolute; top:66px; left:0; right:0; background:var(--cream); flex-direction:column;
+    padding:10px 20px 20px; border-bottom:1px solid var(--taupe-40); display:none; gap:2px;
+  }
+  .nav-links.open{ display:flex; }
+  .nav-links a{ padding:11px 14px; border-radius:8px; }
+  .nav-toggle{ display:flex; }
+}
+
+/* ============================= HERO ============================= */
+.hero{ padding:76px 0 60px; overflow:hidden; position:relative; }
+.hero-grid{ display:grid; grid-template-columns:1.15fr 0.85fr; gap:48px; align-items:center; position:relative; z-index:2; }
+.hero h1{ font-size:clamp(38px,5.4vw,64px); line-height:1.04; margin-top:18px; }
+.hero h1 em{ font-style:normal; color:var(--amber); }
+.hero .lede{ margin-top:22px; font-size:18px; color:var(--brown); max-width:52ch; }
+.hero-ctas{ display:flex; gap:14px; margin-top:32px; flex-wrap:wrap; }
+.btn{
+  display:inline-flex; align-items:center; gap:9px; font-weight:700; font-size:14.5px; padding:13px 22px;
+  border-radius:999px; text-decoration:none; border:1px solid transparent; transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.btn:hover{ transform:translateY(-2px); }
+.btn-primary{ background:var(--espresso); color:var(--cream); box-shadow:var(--shadow-soft); }
+.btn-primary:hover{ background:var(--amber); color:#fff; box-shadow:var(--shadow-lift); }
+.btn-ghost{ background:transparent; color:var(--espresso); border-color:var(--taupe); }
+.btn-ghost:hover{ background:var(--cream-deep); }
+.hero-meta{ margin-top:34px; display:flex; gap:22px; flex-wrap:wrap; font-family:var(--mono); font-size:12.5px; color:var(--slate); }
+.hero-meta span{ display:flex; align-items:center; gap:7px; }
+.hero-meta b{ color:var(--espresso); }
+
+.hero-visual{ position:relative; aspect-ratio:1/1; }
+#heroCanvas{ position:absolute; inset:0; width:100%; height:100%; border-radius:24px; }
+
+.stat-strip{ margin-top:64px; display:grid; grid-template-columns:repeat(4,1fr); gap:16px; position:relative; z-index:2; }
+.stat-card{
+  background:var(--cream-deep); border:1px solid var(--taupe-40); border-radius:var(--radius);
+  padding:22px 18px; text-align:left;
+}
+.stat-num{ font-family:var(--mono); font-weight:600; font-size:clamp(24px,3vw,34px); color:var(--espresso); }
+.stat-label{ margin-top:6px; font-size:12.5px; color:var(--brown); line-height:1.4; }
+
+@media (max-width:900px){
+  .hero-grid{ grid-template-columns:1fr; }
+  .hero-visual{ order:-1; aspect-ratio:16/10; max-width:480px; margin:0 auto; }
+  .stat-strip{ grid-template-columns:repeat(2,1fr); }
+}
+
+/* ============================= OVERVIEW / ARCHITECTURE ============================= */
+.overview-grid{ display:grid; grid-template-columns:0.9fr 1.1fr; gap:56px; align-items:start; }
+.pullquote{
+  margin-top:22px; padding:18px 20px; border-left:3px solid var(--amber); background:var(--cream-deep);
+  border-radius:0 10px 10px 0; font-family:var(--display); font-size:18px; font-style:italic; color:var(--espresso);
+}
+.factlist{ margin-top:26px; display:flex; flex-direction:column; gap:16px; }
+.factlist dt{ font-family:var(--mono); font-size:12px; text-transform:uppercase; letter-spacing:0.06em; color:var(--teal); font-weight:600; }
+.factlist dd{ margin:4px 0 0; color:var(--brown); font-size:14.5px; }
+
+.arch{ background:var(--cream-deep); border:1px solid var(--taupe-40); border-radius:20px; padding:28px; }
+.arch-flow{ display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; }
+.arch-node{
+  flex:1 1 0; min-width:120px; background:var(--cream); border:1.5px solid var(--taupe); border-radius:14px;
+  padding:18px 14px; text-align:center; cursor:pointer; transition:border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.arch-node:hover{ transform:translateY(-3px); box-shadow:var(--shadow-soft); }
+.arch-node.active{ border-color:var(--amber); background:var(--espresso); box-shadow:var(--shadow-lift); }
+.arch-node.active h4{ color:var(--cream); }
+.arch-node .icon-circle{ margin:0 auto 10px; }
+.arch-node h4{ font-size:14.5px; }
+.arch-node .tag{ font-family:var(--mono); font-size:10.5px; color:var(--teal); margin-top:4px; text-transform:uppercase; letter-spacing:.05em; }
+.arch-node.active .tag{ color:var(--muted-on-light); }
+.arch-arrow{ flex:0 0 auto; color:var(--taupe); width:26px; height:14px; }
+.arch-arrow svg{ width:100%; height:100%; }
+.arch-panel{
+  margin-top:22px; background:var(--cream); border:1px solid var(--taupe-40); border-radius:14px; padding:20px 22px;
+  min-height:96px;
+}
+.arch-panel h5{ font-family:var(--body); font-weight:700; font-size:14.5px; color:var(--espresso); margin-bottom:6px; }
+.arch-panel p{ font-size:14px; color:var(--brown); }
+
+.icon-circle{
+  width:44px; height:44px; border-radius:50%; background:var(--espresso); display:flex; align-items:center;
+  justify-content:center; flex-shrink:0;
+}
+.icon-circle svg{ width:22px; height:22px; stroke:var(--cream); fill:none; stroke-width:1.6; }
+.icon-circle.amber{ background:var(--amber); }
+.icon-circle.teal{ background:var(--teal); }
+.icon-circle.green{ background:var(--green); }
+.icon-circle.red{ background:var(--red); }
+.icon-circle.slate{ background:var(--slate); }
+
+@media (max-width:900px){
+  .overview-grid{ grid-template-columns:1fr; }
+  .arch-flow{ flex-direction:column; }
+  .arch-arrow{ transform:rotate(90deg); width:14px; height:26px; }
+}
+
+/* ============================= SIGNATURE: INTEGRATION VISUALIZER ============================= */
+.signature{ background:var(--espresso); color:var(--cream); }
+.signature .eyebrow{ color:var(--amber-deep); }
+.signature .eyebrow::before{ background:var(--amber); }
+.signature h2{ color:var(--cream); }
+.signature .sub{ color:var(--muted-on-light); }
+.toggle-row{ display:flex; align-items:center; gap:16px; margin:28px 0 18px; flex-wrap:wrap; }
+.toggle{
+  display:inline-flex; background:var(--espresso-2); border:1px solid rgba(246,241,231,0.18); border-radius:999px; padding:4px;
+}
+.toggle button{
+  border:none; background:none; color:#CFC2B2; font-weight:700; font-size:13.5px; padding:10px 20px; border-radius:999px;
+  font-family:var(--mono); transition:background .18s ease, color .18s ease;
+}
+.toggle button.active{ background:var(--amber); color:#fff; }
+.toggle-note{ font-family:var(--mono); font-size:12.5px; color:var(--muted-on-light); }
+
+.viz-wrap{ display:grid; grid-template-columns:1.3fr 0.7fr; gap:30px; margin-top:26px; align-items:center; }
+.viz-canvas-box{ background:var(--espresso-2); border-radius:20px; padding:18px; border:1px solid rgba(246,241,231,0.12); }
+#integrationSvg{ width:100%; height:auto; display:block; }
+.viz-readout{ background:var(--espresso-2); border-radius:20px; padding:26px; border:1px solid rgba(246,241,231,0.12); }
+.viz-big{ font-family:var(--mono); font-weight:600; font-size:52px; color:var(--amber); line-height:1; }
+.viz-big-label{ margin-top:8px; font-size:14px; color:#CFC2B2; }
+.viz-formula{ margin-top:18px; font-family:var(--mono); font-size:13.5px; color:var(--teal-soft); padding-top:16px; border-top:1px solid rgba(246,241,231,0.14); }
+.viz-desc{ margin-top:14px; font-size:14px; color:#CFC2B2; line-height:1.6; }
+
+@media (max-width:900px){ .viz-wrap{ grid-template-columns:1fr; } }
+
+/* ============================= APPLICATIONS ============================= */
+.app-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:18px; }
+.app-card{
+  background:var(--cream-deep); border:1px solid var(--taupe-40); border-radius:16px; padding:24px;
+  transition:transform .18s ease, box-shadow .18s ease;
+}
+.app-card:hover{ transform:translateY(-3px); box-shadow:var(--shadow-soft); }
+.app-card h4{ font-size:16px; margin-top:14px; }
+.app-card p{ margin-top:8px; font-size:14px; color:var(--brown); }
+@media (max-width:720px){ .app-grid{ grid-template-columns:1fr; } }
+
+/* ============================= BENEFITS (flip cards) ============================= */
+.benefit-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+.flip-card{ perspective:1200px; height:210px; }
+.flip-inner{
+  position:relative; width:100%; height:100%; transition:transform .55s cubic-bezier(.2,.8,.2,1); transform-style:preserve-3d;
+}
+.flip-card.flipped .flip-inner{ transform:rotateY(180deg); }
+.flip-face{
+  position:absolute; inset:0; border-radius:16px; padding:22px; backface-visibility:hidden;
+  display:flex; flex-direction:column; border:1px solid var(--taupe-40);
+}
+.flip-front{ background:var(--cream-deep); justify-content:space-between; }
+.flip-front h4{ font-size:15.5px; margin-top:14px; }
+.flip-front .hint{ font-family:var(--mono); font-size:10.5px; color:var(--teal); text-transform:uppercase; letter-spacing:.06em; }
+.flip-back{ background:var(--espresso); color:var(--cream); transform:rotateY(180deg); justify-content:center; }
+.flip-back p{ font-size:13.5px; line-height:1.55; color:var(--muted-on-light); }
+@media (max-width:900px){ .benefit-grid{ grid-template-columns:repeat(2,1fr); } }
+@media (max-width:560px){ .benefit-grid{ grid-template-columns:1fr; } .flip-card{ height:190px; } }
+
+/* ============================= SECURITY ============================= */
+.risk-list{ display:flex; flex-direction:column; gap:12px; }
+.risk-item{
+  background:var(--cream-deep); border:1px solid var(--taupe-40); border-radius:14px; overflow:hidden;
+}
+.risk-head{
+  width:100%; display:flex; align-items:center; gap:16px; padding:18px 20px; background:none; border:none;
+  text-align:left; font-family:var(--body);
+}
+.risk-head h4{ font-size:15px; flex:1; }
+.risk-meter{ width:90px; height:6px; border-radius:3px; background:rgba(255,255,255,0.1); overflow:hidden; flex-shrink:0; }
+.risk-meter i{ display:block; height:100%; background:var(--red); border-radius:3px; }
+.risk-chevron{ width:18px; height:18px; color:var(--brown); transition:transform .2s ease; flex-shrink:0; }
+.risk-item.open .risk-chevron{ transform:rotate(180deg); }
+.risk-body{ max-height:0; overflow:hidden; transition:max-height .25s ease; }
+.risk-item.open .risk-body{ max-height:160px; }
+.risk-body-inner{ padding:0 20px 20px 74px; font-size:14px; color:var(--brown); }
+.risk-foot{ margin-top:22px; font-size:13.5px; color:var(--brown); font-style:italic; }
+
+/* ============================= CASES ============================= */
+.case-tabs{ display:flex; gap:10px; margin-bottom:24px; flex-wrap:wrap; }
+.case-tab{
+  background:var(--cream-deep); border:1px solid var(--taupe-40); border-radius:999px; padding:11px 20px;
+  font-weight:700; font-size:13.5px; color:var(--brown); display:flex; align-items:center; gap:9px;
+}
+.case-tab .mono{ width:26px; height:26px; border-radius:50%; background:var(--espresso); color:var(--cream); font-family:var(--mono); font-size:11px; display:flex; align-items:center; justify-content:center; font-weight:700; }
+.case-tab.active{ background:var(--espresso); color:var(--cream); border-color:var(--espresso); }
+.case-tab.active .mono{ background:var(--amber); }
+.case-panel{ display:none; }
+.case-panel.active{ display:block; animation:fadein .3s ease; }
+@keyframes fadein{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+.case-tagline{ font-family:var(--display); font-style:italic; font-size:19px; color:var(--espresso); max-width:60ch; }
+.motivation-box{ margin-top:20px; background:var(--espresso); color:var(--cream); border-radius:14px; padding:22px 24px; }
+.motivation-box .eyebrow{ color:var(--amber-deep); margin-bottom:8px; }
+.motivation-box .eyebrow::before{ background:var(--amber); }
+.motivation-box p{ font-size:14.5px; color:var(--muted-on-light); }
+.case-cols{ display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:20px; }
+.case-col{ background:var(--cream-deep); border:1px solid var(--taupe-40); border-radius:14px; padding:20px 22px; }
+.case-col h5{ font-family:var(--mono); font-size:12px; text-transform:uppercase; letter-spacing:.06em; margin-bottom:14px; }
+.case-col.challenges h5{ color:var(--red); }
+.case-col.strategies h5{ color:var(--green); }
+.case-col ul{ margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:12px; }
+.case-col li{ font-size:14px; color:var(--brown); padding-left:18px; position:relative; }
+.case-col li::before{ content:""; position:absolute; left:0; top:7px; width:7px; height:7px; border-radius:50%; }
+.case-col.challenges li::before{ background:var(--red); }
+.case-col.strategies li::before{ background:var(--green); }
+@media (max-width:760px){ .case-cols{ grid-template-columns:1fr; } }
+
+/* ============================= INSIGHTS ============================= */
+.insight-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:18px; }
+.insight-card{ background:var(--cream-deep); border:1px solid var(--taupe-40); border-radius:16px; padding:24px; position:relative; }
+.insight-num{ font-family:var(--mono); font-size:13px; color:var(--slate); font-weight:700; }
+.insight-card h4{ font-size:16.5px; margin-top:10px; }
+.insight-card p{ margin-top:10px; font-size:14px; color:var(--brown); }
+@media (max-width:760px){ .insight-grid{ grid-template-columns:1fr; } }
+
+/* ============================= LIVE DEMO ============================= */
+.demo{ background:var(--espresso); color:var(--cream); }
+.demo .eyebrow{ color:var(--amber-deep); } .demo .eyebrow::before{ background:var(--amber); }
+.demo h2{ color:var(--cream); } .demo .sub{ color:var(--muted-on-light); }
+.demo-note{ display:inline-flex; align-items:center; gap:8px; font-family:var(--mono); font-size:11.5px; text-transform:uppercase;
+  letter-spacing:.06em; color:#B7A996; background:var(--espresso-2); border:1px solid rgba(246,241,231,0.14); border-radius:999px; padding:6px 14px; margin-top:14px; }
+.demo-note .dot{ width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 0 3px rgba(73,160,120,0.25); }
+
+.query-chips{ display:flex; gap:10px; flex-wrap:wrap; margin-top:26px; }
+.chip{
+  background:var(--espresso-2); color:#E7DFD2; border:1px solid rgba(246,241,231,0.16); border-radius:999px;
+  padding:11px 18px; font-size:13.5px; font-weight:600;
+}
+.chip.active{ background:var(--amber); color:#fff; border-color:var(--amber); }
+
+.demo-stage{ margin-top:28px; display:grid; grid-template-columns:1.1fr 0.9fr; gap:22px; }
+.trace{ background:var(--espresso-2); border:1px solid rgba(246,241,231,0.14); border-radius:18px; padding:26px; }
+.trace-steps{ display:flex; justify-content:space-between; position:relative; margin-bottom:22px; }
+.trace-steps::before{ content:""; position:absolute; top:17px; left:6%; right:6%; height:2px; background:rgba(246,241,231,0.14); }
+.trace-line{ position:absolute; top:17px; left:6%; height:2px; background:var(--amber); width:0%; transition:width .5s ease; }
+.trace-step{ position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:8px; width:60px; }
+.trace-dot{
+  width:36px; height:36px; border-radius:50%; background:var(--cream); border:2px solid rgba(246,241,231,0.25);
+  display:flex; align-items:center; justify-content:center; transition:all .3s ease;
+}
+.trace-dot svg{ width:17px; height:17px; stroke:#CFC2B2; }
+.trace-step.done .trace-dot{ background:var(--amber); border-color:var(--amber); }
+.trace-step.done .trace-dot svg{ stroke:#fff; }
+.trace-label{ font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:.04em; color:#B7A996; text-align:center; }
+.trace-console{
+  background:#100A14; border-radius:12px; padding:16px 18px; font-family:var(--mono); font-size:12.5px; color:#9FE6B0;
+  min-height:150px; white-space:pre-wrap; line-height:1.6; overflow-wrap:anywhere;
+}
+.trace-console .muted{ color:#7C8B96; }
+.trace-console .k{ color:var(--teal-soft); }
+
+.chat-panel{ background:var(--espresso-2); border:1px solid rgba(246,241,231,0.14); border-radius:18px; padding:22px; display:flex; flex-direction:column; }
+.chat-bubble-user{ align-self:flex-end; background:var(--amber); color:#fff; padding:11px 16px; border-radius:14px 14px 4px 14px; font-size:13.5px; max-width:88%; }
+.chat-bubble-ai{ margin-top:14px; background:#100A14; color:#E7DFD2; padding:14px 16px; border-radius:14px 14px 14px 4px; font-size:13.5px; max-width:92%; min-height:60px; line-height:1.6; }
+.chat-caret{ display:inline-block; width:7px; height:14px; background:var(--teal-soft); margin-left:2px; vertical-align:middle; animation:blink 1s step-end infinite; }
+@keyframes blink{ 50%{ opacity:0; } }
+@media (max-width:860px){ .demo-stage{ grid-template-columns:1fr; } }
+
+/* ============================= TAKEAWAYS ============================= */
+.take-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:20px; }
+.take-card{ display:flex; gap:18px; background:var(--cream-deep); border:1px solid var(--taupe-40); border-radius:16px; padding:24px; }
+.take-num{ font-family:var(--mono); font-weight:700; font-size:22px; color:var(--amber); flex-shrink:0; }
+.take-card h4{ font-size:15.5px; } .take-card p{ margin-top:8px; font-size:13.5px; color:var(--brown); }
+@media (max-width:760px){ .take-grid{ grid-template-columns:1fr; } }
+
+/* ============================= REFERENCES / FOOTER ============================= */
+.refs-toggle{
+  display:inline-flex; align-items:center; gap:10px; background:var(--cream-deep); border:1px solid var(--taupe-40);
+  border-radius:999px; padding:11px 20px; font-weight:700; font-size:13.5px; color:var(--espresso);
+}
+.refs-toggle svg{ width:16px; height:16px; transition:transform .2s ease; }
+.refs-toggle[aria-expanded="true"] svg{ transform:rotate(180deg); }
+#refsBody{ max-height:0; overflow:hidden; transition:max-height .3s ease; margin-top:18px; }
+#refsBody.open{ max-height:2000px; }
+.ref-item{ font-size:12.5px; color:var(--brown); padding:10px 0; border-bottom:1px solid var(--taupe-40); }
+.ref-item a{ color:var(--teal); text-decoration:none; word-break:break-all; }
+
+footer{ background:var(--cream-deep); color:var(--brown); padding:50px 0 30px; }
+.footer-grid{ display:flex; justify-content:space-between; gap:30px; flex-wrap:wrap; }
+.footer-team{ font-family:var(--mono); font-size:12.5px; line-height:2; }
+.footer-team b{ color:var(--ink); display:block; font-family:var(--body); font-size:14px; margin-bottom:4px; }
+.footer-bottom{ margin-top:36px; padding-top:20px; border-top:1px solid rgba(246,241,231,0.14); font-size:12px; color:#8A7C6B; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+
+.reveal{ opacity:0; transform:translateY(18px); transition:opacity .6s ease, transform .6s ease; }
+.reveal.in{ opacity:1; transform:translateY(0); }
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="wrap nav-inner">
+    <a href="javascript:void(0)" data-target="top" class="nav-brand">
+      <span class="nav-mark"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M8 4v4M16 4v4M8 16v4M16 16v4M4 8h4M4 16h4M16 8h4M16 16h4"/><rect x="8" y="8" width="8" height="8" rx="2"/></svg></span>
+      MCP · TEAM 1
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="javascript:void(0)" data-target="overview">Overview</a></li>
+      <li><a href="javascript:void(0)" data-target="hypecycle">Hype Cycle</a></li>
+      <li><a href="javascript:void(0)" data-target="untangled">Untangled</a></li>
+      <li><a href="javascript:void(0)" data-target="potential">Potential</a></li>
+      <li><a href="javascript:void(0)" data-target="security">Security</a></li>
+      <li><a href="javascript:void(0)" data-target="cases">Cases</a></li>
+      <li><a href="javascript:void(0)" data-target="insights">Insights</a></li>
+      <li><a href="javascript:void(0)" data-target="takeaways">Takeaways</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ============================= HERO ============================= -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="badge">Gartner Hype Cycle · Emerging Technology · 2025</span>
+        <h1>The universal connector<br>between AI and <em>everything else.</em></h1>
+        <p class="lede">Model Context Protocol (MCP) is the open standard that lets AI models plug into real tools, data, and systems — one interface instead of a custom cable for every device. This briefing is interactive: click, toggle, and run the simulation as you go.</p>
+        <div class="hero-ctas">
+          <a href="javascript:void(0)" data-target="untangled" class="btn btn-primary">
+            <svg class="icon" style="width:16px;height:16px;stroke:var(--cream)" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            See the problem it solves
+          </a>
+          <a href="javascript:void(0)" data-target="demo" class="btn btn-ghost">Run the live demo</a>
+        </div>
+        <div class="hero-meta">
+          <span>⏱ <b>Nov 2024</b> — released by Anthropic</span>
+          <span>🪪 <b>MBA 521</b> — Team 1</span>
+          <span>📍 <b>Linux Foundation</b> — current steward</span>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <canvas id="heroCanvas"></canvas>
+      </div>
+    </div>
+
+    <div class="stat-strip reveal">
+      <div class="stat-card"><div class="stat-num" data-count="97" data-suffix="M+">0</div><div class="stat-label">Monthly SDK downloads across TypeScript &amp; Python</div></div>
+      <div class="stat-card"><div class="stat-num" data-count="40" data-suffix="%">0</div><div class="stat-label">Of enterprise apps expected to feature AI agents by end of 2026</div></div>
+      <div class="stat-card"><div class="stat-num" data-count="17" data-suffix="%">0</div><div class="stat-label">Of organizations have actually deployed AI agents today</div></div>
+      <div class="stat-card"><div class="stat-num" data-count="60" data-suffix="%+">0</div><div class="stat-label">Expect to deploy agents within the next two years</div></div>
+    </div>
+  </div>
+</header>
+
+<!-- ============================= OVERVIEW ============================= -->
+<section class="section-pad" id="overview">
+  <div class="wrap">
+    <div class="overview-grid">
+      <div class="reveal">
+        <span class="eyebrow">01 · MCP Overview</span>
+        <h2>What is MCP, really?</h2>
+        <p class="section-head" style="margin-bottom:0;">
+          <span class="sub">Model Context Protocol is an open standard, introduced by Anthropic in November 2024, that standardizes how AI applications connect to external tools, data sources, context, and systems — in a consistent, structured way.</span>
+        </p>
+        <div class="pullquote">"Think of it as a USB-C port for AI — one standard interface instead of a custom cable for every device."</div>
+        <p style="margin-top:14px; font-size:14px; color:var(--brown); font-style:italic;">In simple terms: a shared language between models and the systems around them.</p>
+        <dl class="factlist">
+          <div><dt>Origin</dt><dd>Open-sourced by Anthropic; now stewarded by the Agentic AI Foundation (Linux Foundation) with Block and OpenAI as co-founders.</dd></div>
+          <div><dt>Adoption</dt><dd>Backed by Google, Microsoft, AWS, and Cloudflare; supported in ChatGPT, Gemini, Copilot, Cursor, and VS Code.</dd></div>
+          <div><dt>Problem it solves</dt><dd>Without MCP, N AI apps connecting to M tools require up to N×M custom integrations — see the visualizer below.</dd></div>
+        </dl>
+      </div>
+
+      <div class="arch reveal">
+        <span class="eyebrow" style="margin-bottom:14px;">Click a node to inspect it</span>
+        <div class="arch-flow" id="archFlow">
+          <div class="arch-node active" data-node="host">
+            <div class="icon-circle amber"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+            <h4>MCP Host</h4>
+            <div class="tag">Claude · ChatGPT · Cursor</div>
+          </div>
+          <div class="arch-arrow"><svg viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 6h22M17 1l6 5-6 5"/></svg></div>
+          <div class="arch-node" data-node="client">
+            <div class="icon-circle teal"><svg viewBox="0 0 24 24"><circle cx="7" cy="12" r="3"/><circle cx="17" cy="6" r="3"/><circle cx="17" cy="18" r="3"/><path d="M9.5 10.5L14.5 7.5M9.5 13.5L14.5 16.5"/></svg></div>
+            <h4>MCP Client</h4>
+            <div class="tag">Embedded connector</div>
+          </div>
+          <div class="arch-arrow"><svg viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 6h22M17 1l6 5-6 5"/></svg></div>
+          <div class="arch-node" data-node="server">
+            <div class="icon-circle green"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><circle cx="7" cy="6.5" r="1"/><circle cx="7" cy="17.5" r="1"/></svg></div>
+            <h4>MCP Server</h4>
+            <div class="tag">Exposes tools &amp; data</div>
+          </div>
+          <div class="arch-arrow"><svg viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 6h22M17 1l6 5-6 5"/></svg></div>
+          <div class="arch-node" data-node="tools">
+            <div class="icon-circle slate"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 010 1.4L8.4 14a3 3 0 11-1.4-1.4L13.3 6.3a1 1 0 011.4 0z"/><path d="M17 4l3 3-2 2-3-3z"/></svg></div>
+            <h4>Tools &amp; Data</h4>
+            <div class="tag">APIs · DBs · Files</div>
+          </div>
+        </div>
+        <div class="arch-panel" id="archPanel">
+          <h5>MCP Host</h5>
+          <p>The AI application the person actually uses — Claude, ChatGPT, Cursor, or Copilot. It's where a request starts and where the final answer is shown.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= MCP IN PRACTICE (new) ============================= -->
+<section class="section-pad" id="practice" style="background:var(--cream-deep);">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">A Concrete Example</span>
+      <h2>MCP in practice, step by step</h2>
+      <p class="sub">Here's what actually happens when you ask an AI platform to summarize a file that doesn't even live on your computer.</p>
+    </div>
+    <div class="arch reveal" style="background:var(--cream);">
+      <span class="eyebrow" style="margin-bottom:14px;">Click a step to walk through it</span>
+      <div class="arch-flow" id="practiceFlow">
+        <div class="arch-node active" data-pnode="ask">
+          <div class="icon-circle amber"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h6M9 11h6M9 15h3"/></svg></div>
+          <h4>You ask</h4>
+          <div class="tag">From your own device</div>
+        </div>
+        <div class="arch-arrow"><svg viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 6h22M17 1l6 5-6 5"/></svg></div>
+        <div class="arch-node" data-pnode="translate">
+          <div class="icon-circle teal"><svg viewBox="0 0 24 24"><path d="M4 6h9M4 12h6M4 18h9"/><path d="M15 4l5 8-5 8"/></svg></div>
+          <h4>MCP translates</h4>
+          <div class="tag">Finds the right service</div>
+        </div>
+        <div class="arch-arrow"><svg viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 6h22M17 1l6 5-6 5"/></svg></div>
+        <div class="arch-node" data-pnode="fetch">
+          <div class="icon-circle green"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg></div>
+          <h4>Tool fetches it</h4>
+          <div class="tag">From the internet, not your PC</div>
+        </div>
+        <div class="arch-arrow"><svg viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 6h22M17 1l6 5-6 5"/></svg></div>
+        <div class="arch-node" data-pnode="ready">
+          <div class="icon-circle slate"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg></div>
+          <h4>Ready to use</h4>
+          <div class="tag">Summarized &amp; delivered</div>
+        </div>
+      </div>
+      <div class="arch-panel" id="practicePanel">
+        <h5>You ask</h5>
+        <p>You speak to an AI platform from your own device — "summarize this document for me." That request is all you need to provide; MCP handles the rest.</p>
+      </div>
+      <div style="margin-top:24px;">
+        <span class="eyebrow" style="margin-bottom:12px;">Connected under one MCP server</span>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
+          <span class="badge">GitHub</span><span class="badge">Gmail</span><span class="badge">Google Drive</span>
+          <span class="badge">Jira</span><span class="badge">Salesforce</span><span class="badge">Slack</span>
+        </div>
+        <p style="margin-top:14px; font-size:13.5px; color:var(--brown); max-width:70ch;">These "translators" locate the sources, files, and resources — PDFs, Excel files, folders — wherever they live. Servers and services stay on the internet, not on your computer; MCP communicates with them regardless of where the data actually sits.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= HYPE CYCLE TIMELINE (new) ============================= -->
+<section class="section-pad" id="hypecycle">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Gartner Hype Cycle · Emerging Technology 2025</span>
+      <h2>Tracking MCP's position on the curve</h2>
+      <p class="sub">Toggle between fiscal years to see how fast MCP has moved — and where Gartner projects it heading next.</p>
+    </div>
+    <div class="toggle-row reveal">
+      <div class="toggle" id="hypeToggle" role="tablist" aria-label="Hype cycle year">
+        <button class="active" data-year="2025" role="tab" aria-selected="true">FY 2025</button>
+        <button data-year="2026" role="tab" aria-selected="false">FY 2026 (projected)</button>
+      </div>
+    </div>
+    <div class="viz-wrap reveal" style="grid-template-columns:1.3fr 0.7fr;">
+      <div class="viz-canvas-box">
+        <svg id="hypeSvg" viewBox="0 0 640 320" aria-hidden="true"></svg>
+      </div>
+      <div class="viz-readout">
+        <div class="badge" id="hypeBadge" style="margin-bottom:14px;">Innovation Trigger</div>
+        <p class="viz-desc" id="hypeDesc" style="margin-top:0;">Introduced by Anthropic in late 2024. Developer adoption was still limited — the potential was exciting but largely unproven, with early implementations from Google, OpenAI, and Microsoft.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= SIGNATURE: INTEGRATION UNTANGLED ============================= -->
+<section class="section-pad signature" id="untangled">
+  <div class="wrap">
+    <div class="section-head reveal" style="max-width:720px;">
+      <span class="eyebrow">The Core Thesis</span>
+      <h2>Integration, untangled.</h2>
+      <p class="sub">Before MCP, every AI application needed a custom-built connection to every tool it used. Toggle the view to see why that doesn't scale — and what MCP replaces it with.</p>
+    </div>
+
+    <div class="toggle-row reveal">
+      <div class="toggle" id="vizToggle" role="tablist" aria-label="Integration model">
+        <button class="active" data-mode="without" role="tab" aria-selected="true">Without MCP</button>
+        <button data-mode="with" role="tab" aria-selected="false">With MCP</button>
+      </div>
+      <span class="toggle-note">6 AI apps × 8 tools, modeled live</span>
+    </div>
+
+    <div class="viz-wrap reveal">
+      <div class="viz-canvas-box">
+        <svg id="integrationSvg" viewBox="0 0 640 420" aria-hidden="true"></svg>
+      </div>
+      <div class="viz-readout">
+        <div class="viz-big" id="vizBig">48</div>
+        <div class="viz-big-label" id="vizBigLabel">custom point-to-point integrations required</div>
+        <div class="viz-formula" id="vizFormula">N × M &nbsp;=&nbsp; 6 × 8 &nbsp;=&nbsp; <b>48</b></div>
+        <p class="viz-desc" id="vizDesc">Every app maintains its own bespoke connection to every tool. Add one more tool, and you rebuild integrations across all six apps — one broken connection anywhere ripples everywhere.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= RELEVANCE / APPLICATIONS ============================= -->
+<section class="section-pad" id="potential">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">02 · Relevance &amp; Business Potential</span>
+      <h2>Where organizations are putting MCP to work</h2>
+      <p class="sub">Gartner now dedicates a full Hype Cycle to Agentic AI, with MCP positioned as core enabling infrastructure — sitting near the Peak of Inflated Expectations.</p>
+    </div>
+    <div class="app-grid reveal">
+      <div class="app-card">
+        <div class="icon-circle amber"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 00-7 7c0 3 2 4.5 2 7h10c0-2.5 2-4 2-7a7 7 0 00-7-7z"/><path d="M9 21h6"/></svg></div>
+        <h4>Customer &amp; employee service agents</h4>
+        <p>AI assistants that pull live data from CRMs, ticketing systems, and knowledge bases.</p>
+      </div>
+      <div class="app-card">
+        <div class="icon-circle teal"><svg viewBox="0 0 24 24"><path d="M8 9l-5 3 5 3M16 9l5 3-5 3M13 5l-2 14"/></svg></div>
+        <h4>Software development</h4>
+        <p>Coding agents like Cursor and Copilot that read repos, run tests, and open pull requests.</p>
+      </div>
+      <div class="app-card">
+        <div class="icon-circle green"><svg viewBox="0 0 24 24"><path d="M4 19V9M11 19V5M18 19v-7"/><path d="M2 19h20"/></svg></div>
+        <h4>Data analysis &amp; BI</h4>
+        <p>Agents that query databases and dashboards in plain natural language.</p>
+      </div>
+      <div class="app-card">
+        <div class="icon-circle slate"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg></div>
+        <h4>Workflow automation</h4>
+        <p>Cross-system tasks: scheduling, reporting, incident response, procurement.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= BENEFITS ============================= -->
+<section class="section-pad" id="benefits" style="background:var(--cream-deep);">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">03 · Benefits</span>
+      <h2>Key advantages of MCP</h2>
+      <p class="sub">Flip each card for the detail behind the headline.</p>
+    </div>
+    <div class="benefit-grid reveal" id="benefitGrid">
+      <!-- filled by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- ============================= SECURITY ============================= -->
+<section class="section-pad" id="security">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">04 · Data Security, Privacy &amp; Ethics</span>
+      <h2>What could go wrong</h2>
+      <p class="sub">MCP's speed of adoption has outpaced governance. Click any risk for detail; the bar shows relative severity as commonly reported.</p>
+    </div>
+    <div class="risk-list reveal" id="riskList"><!-- filled by JS --></div>
+    <p class="risk-foot">Ethical note: governance frameworks — zero-trust design, human-in-the-loop approval, full agent inventories — are still maturing. Most organizations are building these guardrails themselves.</p>
+  </div>
+</section>
+
+<!-- ============================= CASE EXAMPLES ============================= -->
+<section class="section-pad" id="cases" style="background:var(--cream-deep);">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">05 · Case Examples</span>
+      <h2>Who's actually running MCP in production</h2>
+      <p class="sub">Four organizations, four different motivations — and four different playbooks for the same set of growing pains. MCP encourages exactly this kind of ecosystem: Google Drive, Slack, GitHub, and PostgreSQL are just a few examples of services with MCP server connectors already built — and Anthropic has noted Claude can even help auto-generate the server code itself.</p>
+    </div>
+    <div class="case-tabs reveal" id="caseTabs"><!-- filled by JS --></div>
+    <div id="casePanels"><!-- filled by JS --></div>
+  </div>
+</section>
+
+<!-- ============================= INSIGHTS ============================= -->
+<section class="section-pad" id="insights">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">06 · Insights &amp; Observations</span>
+      <h2>What the hype cycle doesn't tell you</h2>
+    </div>
+    <div class="insight-grid reveal" id="insightGrid"><!-- filled by JS --></div>
+  </div>
+</section>
+
+<!-- ============================= LIVE DEMO ============================= -->
+<section class="section-pad demo" id="demo">
+  <div class="wrap">
+    <div class="section-head reveal" style="max-width:720px;">
+      <span class="eyebrow">07 · Live Demonstration</span>
+      <h2>Watch a request travel through the protocol</h2>
+      <p class="sub">Pick a sample prompt below and step through exactly what MCP does behind the scenes, from host to tool and back.</p>
+      <div class="demo-note"><span class="dot"></span> Simulated protocol trace, built for classroom demonstration</div>
+    </div>
+
+    <div class="query-chips reveal" id="queryChips"><!-- filled by JS --></div>
+
+    <div class="demo-stage reveal">
+      <div class="trace">
+        <div class="trace-steps" id="traceSteps">
+          <div class="trace-line" id="traceLine"></div>
+          <div class="trace-step" data-step="0"><div class="trace-dot"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="4" width="18" height="13" rx="2"/></svg></div><div class="trace-label">Host</div></div>
+          <div class="trace-step" data-step="1"><div class="trace-dot"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><circle cx="12" cy="12" r="8"/></svg></div><div class="trace-label">Client</div></div>
+          <div class="trace-step" data-step="2"><div class="trace-dot"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/></svg></div><div class="trace-label">Server</div></div>
+          <div class="trace-step" data-step="3"><div class="trace-dot"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M14.7 6.3l-7 7a3 3 0 101.4 1.4l7-7z"/></svg></div><div class="trace-label">Tool</div></div>
+          <div class="trace-step" data-step="4"><div class="trace-dot"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div><div class="trace-label">Response</div></div>
+        </div>
+        <div class="trace-console" id="traceConsole">// Select a prompt above, then press "Run trace" to begin.</div>
+        <button class="btn btn-primary" id="runTraceBtn" style="margin-top:16px; width:100%; justify-content:center;">Run trace</button>
+      </div>
+
+      <div class="chat-panel">
+        <div class="chip" style="align-self:flex-start; background:var(--espresso-2); border-color:transparent; color:#B7A996;">Chat preview</div>
+        <div class="chat-bubble-user" id="chatUser" style="margin-top:16px;">Select a prompt to begin…</div>
+        <div class="chat-bubble-ai" id="chatAi">Waiting for input<span class="chat-caret"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= TAKEAWAYS ============================= -->
+<section class="section-pad" id="takeaways" style="background:var(--cream-deep);">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">08 · Summary &amp; Key Takeaways</span>
+      <h2>What business leaders should do next</h2>
+    </div>
+    <div class="take-grid reveal">
+      <div class="take-card"><div class="take-num">01</div><div><h4>Standardize before you scale</h4><p>MCP turns a costly N×M integration problem into a manageable, reusable one — evaluate it before building more custom AI connectors.</p></div></div>
+      <div class="take-card"><div class="take-num">02</div><div><h4>Stay ahead of trends</h4><p>Treat MCP servers like any other production system: identity, authentication, monitoring, and least-privilege access from day one.</p></div></div>
+      <div class="take-card"><div class="take-num">03</div><div><h4>Start narrow, then expand</h4><p>Cloudflare's and Block's experience both point to picking one high-value, well-scoped use case before scaling org-wide.</p></div></div>
+      <div class="take-card"><div class="take-num">04</div><div><h4>Expect the standard to keep evolving</h4><p>Fragmentation (Code Mode, competing extensions) shows MCP is still maturing — build with flexibility, not a permanent architecture.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= REFERENCES ============================= -->
+<section class="section-pad" style="padding-top:0;">
+  <div class="wrap">
+    <button class="refs-toggle" id="refsToggle" aria-expanded="false" aria-controls="refsBody">
+      View sources &amp; references (APA)
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div id="refsBody"><div id="refsList"></div></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap footer-grid">
+    <div>
+      <span class="nav-brand" style="color:var(--ink);"><span class="nav-mark" style="background:var(--amber);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--espresso)" stroke-width="1.8"><rect x="8" y="8" width="8" height="8" rx="2"/></svg></span>Model Context Protocol</span>
+      <p style="margin-top:14px; font-size:13px; max-width:38ch; color:var(--brown);">An interactive briefing built for MBA 521, Emerging Technology — mapping MCP's place on the Gartner Hype Cycle.</p>
+    </div>
+    <div class="footer-team">
+      <b>Team 1</b>
+      Jerry Brothers<br>Jordyn Collins<br>Aidan Shea<br>Alice William
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>MBA 521 · Emerging Technology 2025</span>
+    <span>Gartner Hype Cycle — Emerging Technology</span>
+  </div>
+</footer>
+
+<script>
+/* ============================= NAV ============================= */
+const navToggle = document.getElementById('navToggle');
+const navLinks = document.getElementById('navLinks');
+navToggle.addEventListener('click', () => {
+  const open = navLinks.classList.toggle('open');
+  navToggle.setAttribute('aria-expanded', open);
+});
+
+/* All internal navigation (nav links + hero CTAs) is handled entirely in JS via
+   data-target + scrollIntoView, rather than href="#id" hash navigation. This avoids
+   anchor clicks being intercepted as external navigation by some preview/embed contexts. */
+function scrollToTarget(id){
+  const el = document.getElementById(id);
+  if(el){ el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+}
+document.querySelectorAll('[data-target]').forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    scrollToTarget(link.dataset.target);
+    navLinks.classList.remove('open');
+    navToggle.setAttribute('aria-expanded','false');
+  });
+});
+
+const navA = document.querySelectorAll('.nav-links a');
+const navSections = [...navA]
+  .map(a => document.getElementById(a.dataset.target))
+  .filter(Boolean)
+  .sort((a,b) => a.offsetTop - b.offsetTop);
+const NAV_OFFSET = 84; // sticky nav height + a little buffer
+
+function updateActiveNav(){
+  const pos = window.scrollY + NAV_OFFSET;
+  let current = navSections[0];
+  for(const s of navSections){
+    if(s.offsetTop <= pos) current = s;
+    else break;
+  }
+  const atBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 2);
+  if(atBottom) current = navSections[navSections.length - 1];
+  navA.forEach(a => a.classList.toggle('active', a.dataset.target === current.id));
+}
+let navRaf = null;
+window.addEventListener('scroll', () => {
+  if(navRaf) return;
+  navRaf = requestAnimationFrame(() => { updateActiveNav(); navRaf = null; });
+}, { passive: true });
+window.addEventListener('resize', updateActiveNav);
+updateActiveNav();
+
+/* ============================= REVEAL ON SCROLL ============================= */
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); revealObserver.unobserve(e.target); } });
+}, { threshold:0.12 });
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+/* ============================= COUNT UP ============================= */
+const countEls = document.querySelectorAll('[data-count]');
+const countObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if(!e.isIntersecting) return;
+    const el = e.target; const target = parseInt(el.dataset.count,10); const suffix = el.dataset.suffix || '';
+    let cur = 0; const dur = 1100; const start = performance.now();
+    function tick(now){
+      const p = Math.min(1,(now-start)/dur);
+      const eased = 1 - Math.pow(1-p,3);
+      cur = Math.round(target*eased);
+      el.textContent = cur + suffix;
+      if(p<1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+    countObserver.unobserve(el);
+  });
+}, { threshold:0.5 });
+countEls.forEach(el => countObserver.observe(el));
+
+/* ============================= HERO CANVAS (ambient network) ============================= */
+(function(){
+  const canvas = document.getElementById('heroCanvas');
+  const ctx = canvas.getContext('2d');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w,h,nodes;
+  function resize(){
+    const rect = canvas.parentElement.getBoundingClientRect();
+    w = canvas.width = rect.width * devicePixelRatio;
+    h = canvas.height = rect.height * devicePixelRatio;
+    canvas.style.width = rect.width+'px'; canvas.style.height = rect.height+'px';
+  }
+  function initNodes(){
+    nodes = Array.from({length:22}, () => ({
+      x: Math.random()*w, y: Math.random()*h,
+      vx: (Math.random()-0.5)*0.25*devicePixelRatio, vy: (Math.random()-0.5)*0.25*devicePixelRatio,
+      r: (Math.random()*2+1.5)*devicePixelRatio
+    }));
+  }
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle = '#18191B';
+    ctx.fillRect(0,0,w,h);
+    for(let i=0;i<nodes.length;i++){
+      const n = nodes[i];
+      if(!reduced){ n.x+=n.vx; n.y+=n.vy; if(n.x<0||n.x>w)n.vx*=-1; if(n.y<0||n.y>h)n.vy*=-1; }
+      for(let j=i+1;j<nodes.length;j++){
+        const m = nodes[j]; const dx=n.x-m.x, dy=n.y-m.y; const dist=Math.hypot(dx,dy);
+        const maxDist = 150*devicePixelRatio;
+        if(dist<maxDist){
+          ctx.strokeStyle = `rgba(230,172,158,${(1-dist/maxDist)*0.35})`;
+          ctx.lineWidth = 1*devicePixelRatio;
+          ctx.beginPath(); ctx.moveTo(n.x,n.y); ctx.lineTo(m.x,m.y); ctx.stroke();
+        }
+      }
+    }
+    for(const n of nodes){
+      ctx.beginPath(); ctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+      ctx.fillStyle = '#CE3E6F'; ctx.globalAlpha = 0.9; ctx.fill(); ctx.globalAlpha = 1;
+    }
+    if(!reduced) requestAnimationFrame(draw); else setTimeout(draw, 1000);
+  }
+  resize(); initNodes(); draw();
+  window.addEventListener('resize', () => { resize(); initNodes(); });
+})();
+
+/* ============================= ARCHITECTURE NODES ============================= */
+const archData = {
+  host:   { title:'MCP Host', text:'The AI application the person actually uses — Claude, ChatGPT, Cursor, or Copilot. It\'s where a request starts and where the final answer is shown.' },
+  client: { title:'MCP Client', text:'A connector embedded inside the host. Each client keeps one connection to one server, translating the host\'s requests into the MCP wire format.' },
+  server: { title:'MCP Server', text:'Exposes a specific set of tools, data, and prompts through the standard interface — a database, a ticketing system, a file store, a search index.' },
+  tools:  { title:'Tools & Data', text:'The real systems being reached: APIs, databases, files, calendars. MCP doesn\'t replace these — it standardizes how an agent discovers and calls them.' },
+};
+document.querySelectorAll('#archFlow .arch-node').forEach(node => {
+  node.addEventListener('click', () => {
+    document.querySelectorAll('#archFlow .arch-node').forEach(n => n.classList.remove('active'));
+    node.classList.add('active');
+    const d = archData[node.dataset.node];
+    document.getElementById('archPanel').innerHTML = `<h5>${d.title}</h5><p>${d.text}</p>`;
+  });
+});
+
+/* ============================= MCP IN PRACTICE (new) ============================= */
+const practiceData = {
+  ask:       { title:'You ask', text:'You speak to an AI platform from your own device — "summarize this document for me." That request is all you need to provide; MCP handles the rest.' },
+  translate: { title:'MCP translates', text:'The MCP client acts as a translator, working out which connected service actually holds the answer — GitHub, Gmail, Google Drive, Jira, Salesforce, or Slack.' },
+  fetch:     { title:'Tool fetches it', text:'An MCP tool reaches out and downloads the file — a PDF, an Excel sheet, a folder. These servers and services live on the internet, not on your computer; MCP works with them regardless of where the data actually sits.' },
+  ready:     { title:'Ready to use', text:'The file comes back fully summarized and ready to access — no manual searching, no switching between six different apps to find it yourself.' },
+};
+document.querySelectorAll('#practiceFlow .arch-node').forEach(node => {
+  node.addEventListener('click', () => {
+    document.querySelectorAll('#practiceFlow .arch-node').forEach(n => n.classList.remove('active'));
+    node.classList.add('active');
+    const d = practiceData[node.dataset.pnode];
+    document.getElementById('practicePanel').innerHTML = `<h5>${d.title}</h5><p>${d.text}</p>`;
+  });
+});
+
+/* ============================= HYPE CYCLE TIMELINE (new) ============================= */
+(function(){
+  const svg = document.getElementById('hypeSvg');
+  const NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); return e; }
+
+  // Hype cycle curve path (Innovation Trigger -> Peak -> Trough -> Slope -> Plateau)
+  const curve = 'M20,260 C 90,260 110,60 190,50 C 250,42 280,110 300,170 C 320,225 360,255 420,250 C 480,245 560,225 620,210';
+  const stages = [
+    {x:40,  label:'Innovation Trigger'},
+    {x:190, label:'Peak of Inflated Expectations'},
+    {x:300, label:'Trough of Disillusionment'},
+    {x:440, label:'Slope of Enlightenment'},
+    {x:600, label:'Plateau of Productivity'},
+  ];
+  const points = { '2025': {x:195, y:48}, '2026': {x:305, y:172} };
+  const info = {
+    '2025': { badge:'Innovation Trigger', desc:'Introduced by Anthropic in late 2024. Developer adoption was still limited — the potential was exciting but largely unproven, with early implementations from Google, OpenAI, and Microsoft.' },
+    '2026': { badge:'Trough of Disillusionment (projected)', desc:'Thousands of MCP servers now exist; the Agentic AI Foundation formed under the Linux Foundation; installs reached 97M+ by March \'26. Three frontier models have since launched support (GPT-5.4, Gemini 3.1, Grok 4.20) — even as the ecosystem works through growing pains.' },
+  };
+
+  function render(){
+    svg.innerHTML = '';
+    svg.setAttribute('viewBox','0 0 640 320');
+    // axis
+    svg.appendChild(el('line',{x1:20,y1:270,x2:620,y2:270,stroke:'rgba(255,255,255,0.18)','stroke-width':1.5}));
+    // curve
+    svg.appendChild(el('path',{d:curve, fill:'none', stroke:'#E6AC9E','stroke-width':2.5}));
+    // stage ticks
+    stages.forEach(s=>{
+      svg.appendChild(el('line',{x1:s.x,y1:264,x2:s.x,y2:274,stroke:'rgba(255,255,255,0.25)','stroke-width':1}));
+      const t = el('text',{x:s.x,y:292,'text-anchor':'middle','font-family':'IBM Plex Mono, monospace','font-size':9,fill:'#B7A996'});
+      const words = s.label.split(' ');
+      t.textContent = words.slice(0,2).join(' ');
+      svg.appendChild(t);
+      const t2 = el('text',{x:s.x,y:303,'text-anchor':'middle','font-family':'IBM Plex Mono, monospace','font-size':9,fill:'#B7A996'});
+      t2.textContent = words.slice(2).join(' ');
+      svg.appendChild(t2);
+    });
+  }
+
+  function setYear(year){
+    render();
+    document.querySelectorAll('#hypeToggle button').forEach(b=>{
+      const active = b.dataset.year===year;
+      b.classList.toggle('active',active); b.setAttribute('aria-selected',active);
+    });
+    const p = points[year];
+    // marker
+    svg.appendChild(el('circle',{cx:p.x,cy:p.y,r:9,fill:'#CE3E6F',stroke:'#18191B','stroke-width':2}));
+    svg.appendChild(el('circle',{cx:p.x,cy:p.y,r:16,fill:'none',stroke:'#CE3E6F','stroke-width':1.5,opacity:0.5}));
+    const label = el('text',{x:p.x,y:p.y-22,'text-anchor':'middle','font-family':'IBM Plex Mono, monospace','font-size':11,fill:'#F1C469','font-weight':700});
+    label.textContent = year==='2026' ? 'MCP · 2026 (proj.)' : 'MCP · 2025';
+    svg.appendChild(label);
+    document.getElementById('hypeBadge').textContent = info[year].badge;
+    document.getElementById('hypeDesc').textContent = info[year].desc;
+  }
+  document.querySelectorAll('#hypeToggle button').forEach(b => b.addEventListener('click', ()=>setYear(b.dataset.year)));
+  setYear('2025');
+})();
+
+/* ============================= INTEGRATION VISUALIZER ============================= */
+(function(){
+  const svg = document.getElementById('integrationSvg');
+  const apps = ['Claude','GPT','Copilot','Cursor','Slack Bot','Agent App'];
+  const tools = ['CRM','GitHub','Database','Calendar','Files','Search','Jira','Email'];
+  const NS = 'http://www.w3.org/2000/svg';
+  const vw=640, vh=420;
+  const appX=70, toolX=570, hubX=320;
+  const appYs = apps.map((_,i)=> 40 + i*(340/(apps.length-1)));
+  const toolYs = tools.map((_,i)=> 20 + i*(380/(tools.length-1)));
+  const hubY = vh/2;
+
+  function el(tag, attrs){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); return e; }
+
+  function render(mode){
+    svg.innerHTML='';
+    // connecting lines
+    const lineGroup = el('g',{});
+    if(mode==='without'){
+      appYs.forEach(ay => { toolYs.forEach(ty => {
+        lineGroup.appendChild(el('line',{x1:appX+34,y1:ay,x2:toolX-34,y2:ty,stroke:'#8A5468','stroke-width':1,opacity:0.35}));
+      });});
+    } else {
+      appYs.forEach(ay => lineGroup.appendChild(el('line',{x1:appX+34,y1:ay,x2:hubX-30,y2:hubY,stroke:'#E6AC9E','stroke-width':1.4,opacity:0.6})));
+      toolYs.forEach(ty => lineGroup.appendChild(el('line',{x1:hubX+30,y1:hubY,x2:toolX-34,y2:ty,stroke:'#CE3E6F','stroke-width':1.4,opacity:0.6})));
+    }
+    svg.appendChild(lineGroup);
+
+    // hub (with mode only)
+    if(mode==='with'){
+      const hub = el('circle',{cx:hubX,cy:hubY,r:26,fill:'#CE3E6F'});
+      svg.appendChild(hub);
+      const hubLabel = el('text',{x:hubX,y:hubY+4,'text-anchor':'middle','font-family':'IBM Plex Mono, monospace','font-size':10,fill:'#18191B','font-weight':700});
+      hubLabel.textContent='MCP';
+      svg.appendChild(hubLabel);
+    }
+
+    // app nodes
+    apps.forEach((name,i)=>{
+      const y=appYs[i];
+      svg.appendChild(el('circle',{cx:appX,cy:y,r:16,fill:'#221319',stroke:'#E6AC9E','stroke-width':1.5}));
+      const t = el('text',{x:appX-30,y:y+4,'text-anchor':'end','font-family':'IBM Plex Mono, monospace','font-size':10,fill:'#C9BBCE'});
+      t.textContent=name; svg.appendChild(t);
+    });
+    // tool nodes
+    tools.forEach((name,i)=>{
+      const y=toolYs[i];
+      svg.appendChild(el('circle',{cx:toolX,cy:y,r:13,fill:'#221319',stroke:'#CE3E6F','stroke-width':1.5}));
+      const t = el('text',{x:toolX+24,y:y+4,'text-anchor':'start','font-family':'IBM Plex Mono, monospace','font-size':10,fill:'#C9BBCE'});
+      t.textContent=name; svg.appendChild(t);
+    });
+
+    svg.setAttribute('viewBox',`0 0 ${vw} ${vh}`);
+  }
+
+  const nAll = apps.length, mAll = tools.length;
+  const withoutCount = nAll*mAll;
+  const withCount = nAll+mAll;
+
+  function setMode(mode){
+    render(mode);
+    document.querySelectorAll('#vizToggle button').forEach(b=>{
+      const active = b.dataset.mode===mode;
+      b.classList.toggle('active',active); b.setAttribute('aria-selected',active);
+    });
+    if(mode==='without'){
+      document.getElementById('vizBig').textContent = withoutCount;
+      document.getElementById('vizBigLabel').textContent = 'custom point-to-point integrations required';
+      document.getElementById('vizFormula').innerHTML = `N × M &nbsp;=&nbsp; ${nAll} × ${mAll} &nbsp;=&nbsp; <b>${withoutCount}</b>`;
+      document.getElementById('vizDesc').textContent = 'Every app maintains its own bespoke connection to every tool. Add one more tool, and you rebuild integrations across all six apps — one broken connection anywhere ripples everywhere.';
+    } else {
+      document.getElementById('vizBig').textContent = withCount;
+      document.getElementById('vizBigLabel').textContent = 'standardized connections through one protocol';
+      document.getElementById('vizFormula').innerHTML = `N + M &nbsp;=&nbsp; ${nAll} + ${mAll} &nbsp;=&nbsp; <b>${withCount}</b>`;
+      document.getElementById('vizDesc').textContent = 'Each app connects once to MCP; each tool exposes itself once through an MCP server. Add a new tool, and every app can use it immediately — no rebuilding required.';
+    }
+  }
+  document.querySelectorAll('#vizToggle button').forEach(b => b.addEventListener('click', ()=>setMode(b.dataset.mode)));
+  setMode('without');
+})();
+
+/* ============================= BENEFITS (flip cards) ============================= */
+const benefits = [
+  { icon:'amber', svg:'<path d="M12 2l2.5 5 5.5.8-4 4 1 5.5L12 15l-5 2.3 1-5.5-4-4 5.5-.8z"/>', title:'Collapses the integration problem', text:'Replaces N×M custom integrations with one standard connection — build a tool once, use it with any MCP-compatible model.' },
+  { icon:'teal', svg:'<path d="M7 7l10 10M17 7L7 17"/>', title:'Model & vendor interoperability', text:'Switch between Claude, GPT, Gemini, or others without rebuilding your tool integrations — avoids lock-in.' },
+  { icon:'green', svg:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>', title:'Real-time, context-aware answers', text:'Agents retrieve live data, not just training data, keeping responses current and grounded.' },
+  { icon:'slate', svg:'<path d="M13 2L4 14h6l-1 8 9-12h-6z"/>', title:'Faster agent development', text:'Developers focus on product logic while MCP handles discovery and execution of tools.' },
+  { icon:'red', svg:'<circle cx="7" cy="7" r="2"/><circle cx="17" cy="7" r="2"/><circle cx="12" cy="17" r="2"/><path d="M7 9v2a3 3 0 003 3M17 9v2a3 3 0 01-3 3"/>', title:'Growing open ecosystem', text:'10,000+ community and enterprise servers already built — less custom work for common systems.' },
+  { icon:'amber', svg:'<path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7z"/>', title:'Stewarded, vendor-neutral standard', text:'Governed by the Agentic AI Foundation (Linux Foundation) with Anthropic, Block, OpenAI, Google, Microsoft, and AWS.' },
+];
+const benefitGrid = document.getElementById('benefitGrid');
+benefits.forEach((b,i)=>{
+  const card = document.createElement('div');
+  card.className='flip-card';
+  card.innerHTML = `
+    <div class="flip-inner">
+      <div class="flip-face flip-front">
+        <div class="icon-circle ${b.icon}"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6">${b.svg}</svg></div>
+        <div><h4>${b.title}</h4><div class="hint">Tap to flip →</div></div>
+      </div>
+      <div class="flip-face flip-back"><p>${b.text}</p></div>
+    </div>`;
+  card.addEventListener('click', ()=> card.classList.toggle('flipped'));
+  benefitGrid.appendChild(card);
+});
+
+/* ============================= SECURITY RISK LIST ============================= */
+const risks = [
+  { title:'Prompt injection', sev:88, icon:'red', svg:'<path d="M12 2L2 21h20z"/><path d="M12 9v5M12 17h.01"/>', text:"Malicious instructions hidden in tool outputs or documents can hijack an agent's behavior." },
+  { title:'Tool poisoning & supply chain risk', sev:82, icon:'red', svg:'<path d="M14.7 6.3l-7 7a3 3 0 101.4 1.4l7-7z"/>', text:'Unvetted, community-built MCP servers can contain malicious or compromised code.' },
+  { title:'Weak authentication', sev:75, icon:'red', svg:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>', text:'Many deployments rely on shared API keys instead of proper SSO/OAuth — easy to leak, hard to audit.' },
+  { title:'Authorization sprawl', sev:70, icon:'red', svg:'<circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0114 0v2"/>', text:'As agents connect to more servers, permissions multiply beyond what teams can track or govern.' },
+  { title:'Data exfiltration', sev:80, icon:'red', svg:'<path d="M4 4h16v12H4z"/><path d="M2 20h20M12 16v4"/>', text:'Over-privileged tools can expose sensitive corporate or customer data to a model or third party.' },
+  { title:'Lack of visibility', sev:65, icon:'red', svg:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>', text:'Most organizations cannot see what agents are calling, when, or why — no runtime monitoring.' },
+];
+const riskList = document.getElementById('riskList');
+risks.forEach(r=>{
+  const item = document.createElement('div');
+  item.className='risk-item';
+  item.innerHTML = `
+    <button class="risk-head" aria-expanded="false">
+      <div class="icon-circle ${r.icon}" style="width:38px;height:38px;"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" style="width:19px;height:19px;">${r.svg}</svg></div>
+      <h4>${r.title}</h4>
+      <div class="risk-meter"><i style="width:${r.sev}%"></i></div>
+      <svg class="risk-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="risk-body"><div class="risk-body-inner">${r.text}</div></div>`;
+  const head = item.querySelector('.risk-head');
+  head.addEventListener('click', ()=>{
+    const open = item.classList.toggle('open');
+    head.setAttribute('aria-expanded', open);
+  });
+  riskList.appendChild(item);
+});
+riskList.firstElementChild.classList.add('open');
+riskList.firstElementChild.querySelector('.risk-head').setAttribute('aria-expanded','true');
+
+/* ============================= CASE EXAMPLES ============================= */
+const cases = [
+  { id:'cf', mono:'CF', name:'Cloudflare', tagline:'"Customer zero": Cloudflare adopted MCP internally before shipping it to customers.',
+    motivation:"Cloudflare wanted to give employees across engineering, product, sales, and finance agentic workflows for efficiency — starting with observability, where engineers juggled logs, traces, and metrics across many tools during incidents.",
+    challenges:['Locally-run MCP servers relied on unvetted software with no central oversight','Static, one-tool-per-API-operation design overwhelmed agent context windows at scale','Authentication often relied on shared credentials instead of proper SSO/OAuth','Discovery became difficult as the number of internal MCP servers grew'],
+    strategies:['Moved to centrally-managed, remotely-hosted MCP servers instead of local ones','Built "Code Mode": collapses thousands of tools into 2 dynamic entry points, cutting token use ~99.9%','Used Cloudflare Access for OAuth, SSO, MFA, and device/location-aware authorization','Launched MCP server portals for unified discovery, DLP policy, and audit controls'] },
+  { id:'block', mono:'BL', name:'Block', tagline:'A fintech co-founder of the MCP standard, building agent tooling for its own engineers.',
+    motivation:'Block (formerly Square) co-founded the Agentic AI Foundation alongside Anthropic and OpenAI and built "goose," an open-source agent framework, to let engineers automate internal workflows using MCP-connected tools rather than one-off scripts.',
+    challenges:['Exposing full API surfaces as MCP tools bloated context windows, similar to industry-wide pattern','Balancing an open, hackable framework with the security needs of a regulated financial company','Keeping pace with a fast-moving, still-immature protocol specification'],
+    strategies:['Implemented "Code Mode" in goose — agents write code to call tools instead of one call per tool','Open-sourced goose to crowdsource hardening and real-world testing across the developer community','Took an active governance role via the Agentic AI Foundation to help shape enterprise-readiness features'] },
+  { id:'oai', mono:'O/C', name:'OpenAI & Cursor', tagline:'Two of the earliest and highest-volume adopters, from agent platforms to developer tools.',
+    motivation:'OpenAI added MCP support to its Agents SDK to standardize how its agents call external tools — a decision credited with pushing MCP from an Anthropic feature to an industry-wide standard. Cursor adopted MCP so its coding agent could coordinate multiple developer tools automatically.',
+    challenges:['Coordinating many tools/data sources without confusing the model or blowing up context','Ensuring compatibility and consistent behavior as MCP\'s own specification kept evolving','Managing permissions and security isolation between tools with different trust levels'],
+    strategies:['OpenAI standardized tool discovery/invocation through its Agents SDK on top of MCP','Cursor scoped tool access per development scenario so the agent invokes only relevant tools','Both track the open MCP roadmap closely, adopting community best practices as they emerge'] },
+  { id:'wind', mono:'WS', name:'Windsurf (Codeium)', tagline:'An AI-native code editor that pushed MCP beyond autocomplete into full agentic file access.',
+    motivation:'Codeium\'s Windsurf IDE added MCP support so its AI agent could do more than complete code — reading, running, and modifying files directly inside a developer\'s actual project, coordinated through MCP-connected servers.',
+    challenges:['Giving an AI agent write access to a real file system raises the stakes of any mistake','Coordinating file edits, terminal commands, and external tools without conflicts or duplicated work','Keeping the experience fast enough to stay inside a developer\'s normal editing flow'],
+    strategies:['Scoped MCP tool access to the current project/workspace rather than the whole file system','Built explicit confirmation steps before an agent modifies or executes anything','Iterated quickly alongside the open MCP spec as the rest of the developer-tools ecosystem evolved'] },
+];
+const caseTabs = document.getElementById('caseTabs');
+const casePanels = document.getElementById('casePanels');
+cases.forEach((c,i)=>{
+  const tab = document.createElement('button');
+  tab.className='case-tab'+(i===0?' active':'');
+  tab.innerHTML = `<span class="mono">${c.mono}</span> ${c.name}`;
+  tab.addEventListener('click', ()=>{
+    document.querySelectorAll('.case-tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.case-panel').forEach(p=>p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-'+c.id).classList.add('active');
+  });
+  caseTabs.appendChild(tab);
+
+  const panel = document.createElement('div');
+  panel.className='case-panel'+(i===0?' active':'');
+  panel.id='panel-'+c.id;
+  panel.innerHTML = `
+    <p class="case-tagline">${c.tagline}</p>
+    <div class="motivation-box"><div class="eyebrow">Motivation</div><p>${c.motivation}</p></div>
+    <div class="case-cols">
+      <div class="case-col challenges"><h5>Technical &amp; managerial challenges</h5><ul>${c.challenges.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      <div class="case-col strategies"><h5>Strategies to address them</h5><ul>${c.strategies.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+    </div>`;
+  casePanels.appendChild(panel);
+});
+
+/* ============================= INSIGHTS ============================= */
+const insights = [
+  { n:'01', title:'A protocol, not a governance layer', text:"Forrester notes MCP is often mistaken for a policy/security layer — it's really a transport standard, comparable to RPC. Governance has to be built on top of it." },
+  { n:'02', title:'The ecosystem is already fragmenting', text:'Cloudflare, Block, and even Anthropic have each built "Code Mode"-style extensions because raw MCP tool-calling doesn\'t scale — a sign the spec is still maturing.' },
+  { n:'03', title:'It complements, not replaces, orchestrators', text:"MCP standardizes tool connections; frameworks like LangChain/LangGraph still handle the agent's reasoning and workflow logic." },
+  { n:'04', title:'Adoption is outrunning deployment maturity', text:'Only ~17% of organizations have deployed AI agents, yet 60%+ plan to within two years — the fastest adoption curve Gartner has tracked, ahead of proven security practice.' },
+];
+const insightGrid = document.getElementById('insightGrid');
+insights.forEach(i=>{
+  const card = document.createElement('div'); card.className='insight-card';
+  card.innerHTML = `<div class="insight-num">${i.n}</div><h4>${i.title}</h4><p>${i.text}</p>`;
+  insightGrid.appendChild(card);
+});
+
+/* ============================= LIVE DEMO SIMULATION ============================= */
+const queries = [
+  { id:'q1', label:'"What\'s blocking the Acme deal?"',
+    steps:[
+      {label:'HOST', text:'User asks Claude: "What\'s blocking the Acme deal?"'},
+      {label:'CLIENT', text:'MCP client resolves an authorized CRM server for this workspace.'},
+      {label:'SERVER', text:'CRM MCP server receives call: get_deal_status(account="Acme")'},
+      {label:'TOOL', text:'CRM API returns: {"stage":"Legal Review","blocker":"MSA redline pending","owner":"J. Brothers"}'},
+      {label:'RESPONSE', text:'Result streams back through server → client → host as grounded context.'},
+    ],
+    answer:'The Acme deal is stuck in Legal Review — the MSA redline is still pending with J. Brothers as the current owner.' },
+  { id:'q2', label:'"Open a PR to fix the failing test"',
+    steps:[
+      {label:'HOST', text:'User asks Cursor: "Open a PR to fix the failing checkout test."'},
+      {label:'CLIENT', text:'MCP client connects to the repository\'s dev-tools MCP server.'},
+      {label:'SERVER', text:'Dev server exposes tools: run_tests(), read_file(), open_pull_request()'},
+      {label:'TOOL', text:'GitHub API: branch fix/checkout-test created, commit pushed, PR #482 opened.'},
+      {label:'RESPONSE', text:'Server confirms success; client relays the PR link back to the host.'},
+    ],
+    answer:'Done — I fixed the null check in checkout.ts and opened PR #482 for review.' },
+  { id:'q3', label:'"Summarize this week\'s incidents"',
+    steps:[
+      {label:'HOST', text:'User asks the ops assistant: "Summarize this week\'s incidents."'},
+      {label:'CLIENT', text:'MCP client fans out to the observability MCP server (logs, traces, metrics).'},
+      {label:'SERVER', text:'Server exposes: query_incidents(range="7d"), get_metric(name="latency_p95")'},
+      {label:'TOOL', text:'Monitoring backend returns: 3 incidents, 1 SEV-2, avg time-to-resolve 42 min.'},
+      {label:'RESPONSE', text:'Aggregated result is summarized and returned as a single grounded answer.'},
+    ],
+    answer:'This week: 3 incidents (1 SEV-2), average resolution time of 42 minutes. The SEV-2 was a checkout latency spike, resolved by a cache rollback.' },
+];
+let currentQuery = queries[0];
+const chipsWrap = document.getElementById('queryChips');
+queries.forEach((q,i)=>{
+  const chip = document.createElement('button');
+  chip.className='chip'+(i===0?' active':'');
+  chip.textContent = q.label;
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    currentQuery = q;
+    resetTrace();
+  });
+  chipsWrap.appendChild(chip);
+});
+
+const traceSteps = document.querySelectorAll('.trace-step');
+const traceLine = document.getElementById('traceLine');
+const traceConsole = document.getElementById('traceConsole');
+const chatUser = document.getElementById('chatUser');
+const chatAi = document.getElementById('chatAi');
+const runBtn = document.getElementById('runTraceBtn');
+let traceRunning = false;
+
+function resetTrace(){
+  traceSteps.forEach(s=>s.classList.remove('done'));
+  traceLine.style.width='0%';
+  traceConsole.textContent = '// Press "Run trace" to begin.';
+  chatUser.textContent = currentQuery.label.replace(/"/g,'');
+  chatAi.innerHTML = 'Waiting for input<span class="chat-caret"></span>';
+}
+resetTrace();
+
+function typeInto(el, text, done){
+  el.innerHTML='';
+  let i=0;
+  const iv = setInterval(()=>{
+    el.textContent = text.slice(0,i+1);
+    i++;
+    if(i>=text.length){ clearInterval(iv); if(done) done(); }
+  }, 14);
+}
+
+function runTrace(){
+  if(traceRunning) return;
+  traceRunning = true;
+  runBtn.disabled = true; runBtn.textContent='Running…';
+  traceSteps.forEach(s=>s.classList.remove('done'));
+  traceLine.style.width='0%';
+  traceConsole.textContent='';
+  chatAi.innerHTML = '<span class="chat-caret"></span>';
+  const steps = currentQuery.steps;
+  let i=0;
+  function nextStep(){
+    if(i>=steps.length){
+      typeInto(chatAi, currentQuery.answer, ()=>{ runBtn.disabled=false; runBtn.textContent='Run trace again'; traceRunning=false; });
+      return;
+    }
+    traceSteps[i].classList.add('done');
+    traceLine.style.width = (i/(steps.length-1))*100 + '%';
+    const line = `[${steps[i].label}] ${steps[i].text}\n`;
+    traceConsole.textContent += line;
+    traceConsole.scrollTop = traceConsole.scrollHeight;
+    i++;
+    setTimeout(nextStep, 750);
+  }
+  nextStep();
+}
+runBtn.addEventListener('click', runTrace);
+
+/* ============================= REFERENCES ============================= */
+const refs = [
+ ['Cloudflare. (2026, April). Model Context Protocol (MCP) · Cloudflare Agents docs. Cloudflare Developers.','https://developers.cloudflare.com/agents/model-context-protocol/'],
+ ['Cloudflare Blog. (2025, June 6). Build and deploy remote Model Context Protocol (MCP) servers to Cloudflare.','https://blog.cloudflare.com/remote-model-context-protocol-servers-mcp/'],
+ ['Cloudflare Blog. (2026, May 14). Scaling MCP adoption: Our reference architecture for simpler, safer and cheaper enterprise deployments of MCP.','https://blog.cloudflare.com/enterprise-mcp/'],
+ ['Enterprise DNA. (2026, June). Gartner\'s agentic AI hype cycle: Only 17% have deployed.','https://enterprisedna.co/resources/news/gartner-hype-cycle-agentic-ai-2026-enterprise-readiness/'],
+ ['Gartner. (n.d.). Hype Cycle for Emerging Technologies.','https://www.gartner.com/en/articles/hype-cycle-for-emerging-technologies'],
+ ['Gartner. (2025, July 18). Emerging tech: Security implications of Model Context Protocol.','https://www.gartner.com/en/documents/6745934'],
+ ['Gartner. (2025, April 29). MCP emerges as an AI integration standard.','https://www.gartner.com/en/documents/6403275'],
+ ['Gartner. (2026). How MCP and the A2A protocols impact API management.','https://www.gartner.com/en/documents/6881266'],
+ ['HPCwire BigDATAwire. (2025, September 12). AI agents debut atop Gartner 2025 hype cycle for emerging tech.','https://www.hpcwire.com/bigdatawire/2025/09/12/ai-agents-debut-atop-gartner-hype-cycle-for-emerging-tech/'],
+ ['InfoQ. (2026, April 22). Cloudflare outlines MCP architecture as enterprises confront security and governance risks.','https://www.infoq.com/news/2026/04/cloudflare-mcp/'],
+ ['Jitterbit. (2026, June). What is MCP? Model Context Protocol for AI systems.','https://www.jitterbit.com/blog/what-is-mcp/'],
+ ['LinearB Blog. (2025, October 3). How Cloudflare adopted MCP and made it enterprise-ready.','https://linearb.io/blog/cloudflare-mcp-enterprise-ready-dogfooding'],
+ ['Simon, J. (2026, March 16). Still missing critical pieces. Medium.','https://julsimon.medium.com/still-missing-critical-pieces-7a78077235e5'],
+ ['Model Context Protocol (MCP): Landscape, security threats, and future research directions. (2025, October 7). arXiv.','https://arxiv.org/html/2503.23278v3'],
+ ['Enterprise-grade security for the Model Context Protocol (MCP). (2025, May 2). arXiv.','https://arxiv.org/pdf/2504.08623'],
+ ['Model Context Protocol, an infrastructure play nobody\'s talking about. (2026, May 6). Forbes Councils.','https://councils.forbes.com/blog/model-context-protocol-an-infrastructure-play-nobodys-talking-about'],
+ ['Xenoss. (2025, September 15). MCP in enterprise: Real-world applications and challenges.','https://xenoss.io/blog/mcp-model-context-protocol-enterprise-use-cases-implementation-challenges'],
+];
+const refsList = document.getElementById('refsList');
+refs.forEach(([txt,url])=>{
+  const d = document.createElement('div'); d.className='ref-item';
+  d.innerHTML = `${txt} <a href="${url}" target="_blank" rel="noopener">${url}</a>`;
+  refsList.appendChild(d);
+});
+const refsToggle = document.getElementById('refsToggle');
+const refsBody = document.getElementById('refsBody');
+refsToggle.addEventListener('click', ()=>{
+  const open = refsBody.classList.toggle('open');
+  refsToggle.setAttribute('aria-expanded', open);
+});
+</script>
+</body>
+</html>
